@@ -1,0 +1,1159 @@
+# MASTER ENGINEERING DIRECTIVE
+## Complete Payment System Audit, Root Cause Analysis, Security Hardening & Production-Grade Implementation
+
+**PROJECT:** NOVARA COMMERCE  
+**PROJECT TYPE:** Bangladesh Single-Vendor E-Commerce Platform  
+**PRIMARY PAYMENT PROVIDER:** SSLCommerz  
+**PAYMENT METHODS:** Visa, Mastercard, bKash, Nagad and other SSLCommerz-supported methods, plus Cash on Delivery (COD)  
+**CURRENCY:** BDT (৳)
+
+**EXECUTION MODE:** Full Repository Inspection → Root Cause Verification → Production Implementation → Integration Testing → Final Payment Security Audit.
+
+**PRIORITY:** CRITICAL — PAYMENT AND FINANCIAL SECURITY.
+
+---
+
+# 1. YOUR ROLE AND PRIMARY RESPONSIBILITY
+
+Act as a Senior FinTech Payment Architect, Senior Full-Stack Software Engineer, Payment Gateway Integration Specialist, Database Engineer and Application Security Engineer.
+
+Your responsibility is to transform the existing NOVARA COMMERCE Payment System into a reliable, secure, auditable and production-grade payment processing system.
+
+This is NOT a request to create a new payment system from scratch.
+
+The existing project already contains payment-related frontend components, backend APIs, SSLCommerz integration, transaction models, order processing, refund functionality, IPN handling and admin payment management.
+
+You MUST understand and preserve the existing architecture.
+
+Your first responsibility is to inspect and verify the existing implementation. Only after confirming the actual problems may you implement the necessary fixes.
+
+**MANDATORY RULE: DO NOT IMPLEMENT A SUPERFICIAL FIX.**
+
+Every confirmed payment-related security issue, financial consistency problem, incomplete integration, incorrect business rule and production risk must be properly addressed.
+
+Do not merely change frontend messages, button states or database status fields to make the system appear functional.
+
+The actual Backend, Database, Payment Gateway, Order Lifecycle and Admin Panel must work together correctly.
+
+---
+
+# 2. STRICT PROJECT PRESERVATION RULES
+
+Before making any changes:
+
+1. Read and understand the complete project structure.
+2. Identify the existing frontend and backend architecture.
+3. Inspect all payment-related routes, controllers, services, models, middleware, configuration files and tests.
+4. Understand the existing order creation and checkout lifecycle.
+5. Trace every payment method from frontend selection to final backend verification.
+6. Identify all dependencies between payment, inventory, coupons, orders, refunds, notifications and admin reporting.
+7. Verify every previously reported issue against the actual current source code.
+
+**DO NOT:**
+
+- Redesign unrelated pages.
+- Change the homepage UI.
+- Change the existing website design system.
+- Change unrelated components.
+- Replace existing business logic unnecessarily.
+- Rename existing routes or API endpoints unnecessarily.
+- Change existing URL structures without a demonstrated technical necessity.
+- Delete existing functionality.
+- Replace the existing database architecture.
+- Create duplicate payment systems.
+- Introduce fake payment success.
+- Use mock payment responses in production.
+- Mark an order paid based only on a frontend response.
+- Store bKash PIN, OTP, card PIN, CVV or banking passwords.
+- expose gateway secrets to the browser.
+- introduce unnecessary dependencies.
+
+Preserve all existing working features.
+
+Only modify the files and components that are necessary to fix verified payment-related problems and their direct dependencies.
+
+If an existing route or component must change, preserve backward compatibility wherever practical.
+
+---
+
+# 3. PHASE ONE — COMPLETE PAYMENT REPOSITORY INSPECTION
+
+Before implementation, inspect all payment-related files.
+
+Previously identified important locations include:
+
+- server/src/services/payment.service.ts
+- server/src/modules/payments/payments.routes.ts
+- server/src/modules/orders/orders.routes.ts
+- server/src/modules/orders/order.model.ts
+- src/pages/CheckoutPage.tsx
+- src/components/checkout/PaymentMethodSelector.tsx
+- AdminPaymentMethodsPage.tsx
+- AdminPaymentsReportsPage.tsx
+- server/src/config/env.ts
+
+These are previously identified paths, NOT permission to assume they are unchanged or complete.
+
+Search the entire repository for:
+
+- SSLCommerz
+- initiateOrderPayment
+- validatePayment
+- verifySslCommerzIpnSignature
+- isAuthorizedSslCommerzIpn
+- initiateSslCommerzRefund
+- PaymentTransactionModel
+- Refund
+- Payment Status
+- IPN
+- Webhook
+- Transaction ID
+- Order Status
+- Payment Method
+- Sandbox
+- Live Credentials
+- Admin Payment Settings
+
+Inspect all related dependencies and callers.
+
+Create a complete dependency map.
+
+For every payment-related problem:
+
+1. Locate the actual implementation.
+2. Reproduce or demonstrate the failure where possible.
+3. Identify the exact root cause.
+4. Determine the financial or security impact.
+5. Identify every dependent module.
+6. Design the correct fix.
+7. Implement it.
+8. Add regression tests.
+
+Do not assume previously reported problems still exist. Recheck them against the current code.
+
+---
+
+# 4. PHASE TWO — PAYMENT ARCHITECTURE AND STATE MACHINE
+
+Implement a consistent, server-authoritative payment lifecycle.
+
+The system must distinguish between:
+
+- Order creation
+- Payment initiation
+- Payment authorization
+- Payment verification
+- Payment settlement
+- Payment failure
+- Payment cancellation
+- Refund initiation
+- Refund processing
+- Refund completion
+- Payment reconciliation
+
+Never treat these states as interchangeable.
+
+Create or refine an explicit payment state machine based on the existing database schema.
+
+A suggested conceptual lifecycle:
+
+Payment:
+
+PENDING → INITIATING → INITIATED → VERIFYING → VERIFIED
+
+Alternative terminal or intermediate states:
+
+FAILED
+CANCELLED
+EXPIRED
+VERIFICATION_FAILED
+REFUND_PENDING
+PARTIALLY_REFUNDED
+REFUNDED
+
+Use only the states appropriate to the provider's actual behavior.
+
+Define valid transitions and reject invalid transitions.
+
+Examples:
+
+- FAILED must not automatically become VERIFIED.
+- CANCELLED must not automatically become PAID.
+- REFUND_PENDING must not be shown as REFUNDED.
+- A duplicate callback must not create another financial transaction.
+- A frontend redirect must not independently change the payment status.
+
+Keep Order Status and Payment Status separate.
+
+A successfully verified payment should update the order through a consistent, recoverable process.
+
+---
+
+# 5. PHASE THREE — ATOMIC PAYMENT VERIFICATION AND ORDER UPDATE
+
+CRITICAL PROBLEM TO INVESTIGATE:
+
+Previously identified code may update the payment transaction to VERIFIED before successfully updating the related order.
+
+This can create an inconsistent state:
+
+Payment = VERIFIED
+Order = UNPAID
+
+If the process crashes between these operations, a subsequent callback may incorrectly skip the missing order update.
+
+You MUST fix this properly.
+
+Requirements:
+
+1. Verify the payment with the actual provider.
+2. Validate the transaction and expected order.
+3. Ensure the payment attempt is valid and belongs to the correct order.
+4. Persist payment and order changes using a MongoDB transaction where supported.
+5. Use the existing MongoDB connection/session architecture.
+6. Make the operation idempotent.
+7. If a database transaction cannot be used in a particular environment, implement an explicit recoverable state transition and reconciliation mechanism.
+8. Never leave a permanently verified payment with an unpaid order without a recovery path.
+9. Record all relevant state transitions.
+10. Make duplicate callbacks safe.
+
+Use conditional database updates and concurrency controls.
+
+Do not rely on a simple sequence of unrelated database writes.
+
+Important:
+
+MongoDB transaction support must be verified against the actual deployment configuration. Do not silently fall back to unsafe non-atomic writes.
+
+Implement a recovery process for incomplete payment finalization.
+
+---
+
+# 6. PHASE FOUR — SECURE GATEWAY SESSION CREATION
+
+Previously identified risk:
+
+The gateway session may be created before a durable local payment transaction record exists.
+
+This can result in an orphaned gateway session if the database write fails.
+
+Implement a reliable payment initiation workflow.
+
+Required sequence:
+
+1. Authenticate the customer.
+2. Verify customer ownership and order eligibility.
+3. Load authoritative order and product information from MongoDB.
+4. Calculate the payable amount on the backend.
+5. Validate currency, shipping, tax, discounts and payable total.
+6. Create a durable local payment attempt with a unique reference.
+7. Mark the attempt as INITIATING.
+8. Call the actual SSLCommerz initialization API from the backend.
+9. Validate the gateway response.
+10. Save the gateway session identifiers and checkout URL.
+11. Change the attempt to INITIATED.
+12. Return only the necessary safe checkout information to the frontend.
+
+If the gateway call fails:
+
+- Do not mark the payment successful.
+- Persist the failure reason safely.
+- Preserve the payment attempt for audit.
+- Allow a controlled retry using a new or correctly reused attempt according to the provider's contract.
+- Do not create duplicate orders unnecessarily.
+
+Handle timeouts and uncertain gateway responses carefully.
+
+If the gateway request times out after the provider may have created a session, do not blindly create another session without reconciliation.
+
+Use unique payment references and safe retry rules.
+
+---
+
+# 7. PHASE FIVE — REAL SSLCommerz PAYMENT PROCESSING
+
+The customer must never be charged merely because they selected bKash, Nagad or Card.
+
+The real-world flow must be:
+
+1. Customer selects an online payment method.
+2. Backend validates the order.
+3. Backend initiates an SSLCommerz payment session.
+4. Customer is redirected to the actual SSLCommerz hosted checkout.
+5. Customer selects an available payment method such as bKash, Nagad, Visa or Mastercard.
+6. The customer completes the provider's required authentication and authorization.
+7. SSLCommerz processes the payment through its supported provider/channel.
+8. SSLCommerz returns the result.
+9. Backend verifies the transaction independently.
+10. Only after successful verification may the order become PAID.
+
+Never collect the customer's bKash PIN, Nagad PIN, OTP or bank password on the e-commerce website.
+
+Do not build fake direct payment flows.
+
+Do not show payment success just because:
+
+- The customer selected bKash.
+- The customer clicked Continue.
+- The customer returned from a gateway URL.
+- The frontend received a success-looking response.
+- A payment session was created.
+- An IPN request arrived without successful verification.
+
+If a gateway channel is unavailable or disabled, show an appropriate error and do not accept the order as paid.
+
+The actual merchant settlement to the merchant's bank account is handled according to the payment provider's settlement process. Do not falsely represent order verification as bank settlement.
+
+---
+
+# 8. PHASE SIX — STRICT PAYMENT VERIFICATION
+
+Review and harden:
+
+- SSLCommerz validation API
+- Success callback
+- Fail callback
+- Cancel callback
+- IPN endpoint
+- Payment transaction lookup
+- Provider response validation
+
+Verify all required fields according to the official SSLCommerz API contract.
+
+At minimum, validate applicable fields such as:
+
+- Transaction ID
+- Validation ID
+- Store ID
+- Amount
+- Currency
+- Transaction status
+- Order/payment reference
+- Expected customer/order association
+- Provider response authenticity
+
+Do not assume that a field is optional merely because the current code accepts it as missing.
+
+Verify the official provider response contract and enforce the required fields.
+
+The backend must independently calculate and compare the expected amount.
+
+Reject:
+
+- Incorrect amounts
+- Incorrect currencies
+- Unknown transaction IDs
+- Unrecognized order references
+- Mismatched store identifiers
+- Failed transactions
+- Forged callback requests
+- Replayed or invalid payment attempts
+- Expired payment attempts where applicable
+
+Use the provider's documented validation mechanism.
+
+Never trust an unverified callback body.
+
+Do not reveal sensitive provider responses to customers.
+
+---
+
+# 9. PHASE SEVEN — IPN SECURITY AND RECONCILIATION
+
+Review the existing:
+
+- verifySslCommerzIpnSignature()
+- isAuthorizedSslCommerzIpn()
+
+Do not assume that signature verification alone proves payment success.
+
+Use the provider's documented authentication and validation process.
+
+Requirements:
+
+1. Authenticate incoming IPN requests as supported by the provider.
+2. Validate the actual transaction with the provider.
+3. Match the local payment attempt.
+4. Verify the amount and currency.
+5. Verify the order reference.
+6. Reject invalid or replayed requests.
+7. Make duplicate IPN delivery safe.
+8. Persist the event for audit.
+9. Process the state transition idempotently.
+10. Provide safe retries for temporary provider or database failures.
+
+Implement a reconciliation mechanism for cases where:
+
+- Customer pays successfully but the browser closes.
+- The success callback never arrives.
+- IPN delivery is delayed.
+- The backend temporarily becomes unavailable.
+- Gateway verification times out.
+- The order update fails after successful verification.
+
+Use a scheduled worker or existing job infrastructure where appropriate.
+
+Do not introduce a new queue system unnecessarily if the existing project has a reliable alternative.
+
+---
+
+# 10. PHASE EIGHT — REFUND SYSTEM: REAL PROVIDER PROCESSING
+
+Previously identified problem:
+
+The Admin may be able to manually mark a refund as completed even when the actual provider refund has not succeeded.
+
+This is unacceptable for financial records.
+
+Implement a real refund workflow.
+
+Required lifecycle:
+
+REFUND_REQUESTED
+→ REFUND_APPROVED
+→ REFUND_SUBMITTED
+→ REFUND_PENDING
+→ REFUNDED
+
+Alternative outcomes:
+
+REFUND_FAILED
+REFUND_REJECTED
+REFUND_CANCELLED
+
+Use appropriate states based on the actual provider response.
+
+Requirements:
+
+1. Customer or Admin initiates a refund request according to existing permissions.
+2. Backend validates the original transaction.
+3. Backend calculates the refundable amount.
+4. Backend checks previous successful and pending refunds.
+5. Backend validates that the requested refund does not exceed the remaining refundable amount.
+6. Admin approval is required where the existing business rules require it.
+7. Backend calls the actual SSLCommerz Refund API.
+8. Store the provider refund reference.
+9. Verify the provider's refund response.
+10. Keep pending refunds pending until confirmed.
+11. Update the order and transaction records only according to verified refund results.
+12. Preserve complete refund history.
+
+A database status change alone must NEVER be presented as a real gateway refund.
+
+If a provider refund fails, keep the refund failed or pending as appropriate and provide a safe retry process.
+
+For offline/manual refunds, create a distinct workflow requiring:
+
+- Authorized Admin
+- Refund method
+- Reference or evidence
+- Amount
+- Timestamp
+- Audit trail
+- Explicit manual/offline refund classification
+
+Never represent an offline refund as a successful SSLCommerz refund.
+
+---
+
+# 11. PHASE NINE — REFUND IDEMPOTENCY AND RETRY SECURITY
+
+Previously identified risk:
+
+The refund retry mechanism may reuse a reference such as `${refund.reference}-R`.
+
+Verify the actual behavior.
+
+Implement unique refund attempt identifiers.
+
+Requirements:
+
+- Every refund attempt must have a unique identifier.
+- Use an idempotency strategy compatible with the provider's actual API.
+- Never assume that SSLCommerz supports a generic idempotency header unless documented.
+- Store every provider request attempt and its outcome.
+- Prevent concurrent duplicate refund submissions.
+- Before retrying an uncertain request, reconcile the previous attempt with the provider.
+- Do not submit a new refund blindly after a timeout.
+- Enforce maximum refundable amount.
+- Keep failed attempts and successful attempts distinguishable.
+- Prevent one refund request from being completed multiple times.
+
+Implement database-level uniqueness or appropriate conditional updates where possible.
+
+---
+
+# 12. PHASE TEN — CONCURRENT REFUND AMOUNT PROTECTION
+
+Previously identified risk:
+
+Two Admin users may initiate refunds simultaneously and both pass the same old refundable-balance calculation.
+
+Fix this using safe concurrency control.
+
+Example:
+
+Original Payment = ৳10,000
+Previously Refunded = ৳2,000
+Pending Refund = ৳3,000
+Remaining Available Refund = ৳5,000
+
+A new refund request must not exceed the remaining refundable amount.
+
+The backend must account for:
+
+- Successful refunds
+- Pending refunds that reserve refundable balance
+- In-progress refund submissions
+- Failed refunds
+- Cancelled refund attempts
+
+Use MongoDB transactions, atomic conditional updates, unique constraints or an equivalent safe mechanism.
+
+The system must prevent concurrent requests from exceeding the original captured amount.
+
+Never rely on frontend calculations for refund eligibility.
+
+---
+
+# 13. PHASE ELEVEN — PARTIAL REFUND AND FULL REFUND STATE MANAGEMENT
+
+Correctly implement:
+
+- Full Refund
+- Partial Refund
+- Multiple Partial Refunds
+- Pending Refund
+- Failed Refund
+- Successful Refund
+- Remaining Refundable Balance
+
+Example:
+
+Original Payment: ৳5,000
+First Successful Refund: ৳1,000
+Second Successful Refund: ৳500
+
+Total Refunded: ৳1,500
+Remaining Refunded Balance: ৳3,500
+
+The system must distinguish:
+
+- Original amount paid
+- Total successfully refunded
+- Total pending refund
+- Remaining refundable amount
+- Net retained payment amount
+
+Do not mark the entire order as REFUNDED after a partial refund.
+
+Use an accurate order/payment status model.
+
+Ensure Admin Reports, Customer Order Details and Payment History show consistent values.
+
+---
+
+# 14. PHASE TWELVE — ADMIN MANUAL ORDER ONLINE PAYMENT
+
+Previously identified issue:
+
+Admin-created manual orders may allow SSLCommerz as a payment method without initiating a real gateway session.
+
+Inspect the complete flow.
+
+Implement one of these safe behaviors:
+
+A. If Admin creates an order requiring online customer payment, generate a secure payment session or payment link through the real backend gateway flow.
+
+B. If the existing architecture cannot safely support online payment for that manual order type, disable the unsupported option and clearly explain why.
+
+Never create an online-payment order with an artificial PENDING transaction that has no valid payment initiation flow.
+
+Never mark such an order PAID without verified payment.
+
+Verify permissions and ensure the Admin cannot bypass payment verification accidentally.
+
+---
+
+# 15. PHASE THIRTEEN — CHECKOUT, CART, COUPON AND INVENTORY CONSISTENCY
+
+Inspect the full checkout lifecycle.
+
+Requirements:
+
+- Recalculate all amounts on the backend.
+- Verify current product prices.
+- Verify product availability.
+- Verify stock quantity.
+- Verify shipping charge.
+- Verify tax.
+- Verify coupon eligibility.
+- Verify coupon expiration.
+- Verify coupon usage limits.
+- Prevent coupon reuse beyond allowed limits.
+- Prevent price manipulation from the browser.
+- Prevent duplicate order submission.
+
+Review stock reservation and expiration.
+
+If a payment attempt expires or fails:
+
+- Release reserved inventory according to the existing stock model.
+- Do not release stock for an already verified payment.
+- Ensure repeated expiration workers are idempotent.
+- Prevent stock from becoming negative.
+
+Review coupon redemption rollback.
+
+If checkout fails before successful payment, restore coupon usage and reservation state safely.
+
+If payment succeeds, preserve the valid coupon redemption.
+
+All operations must be safe under concurrent checkout requests.
+
+---
+
+# 16. PHASE FOURTEEN — COD PAYMENT SECURITY
+
+COD must be handled separately from online payment.
+
+Rules:
+
+- Selecting COD does not mean money has been collected.
+- Creating a COD order must not mark the payment as paid.
+- COD payment should remain unpaid/collect-on-delivery until the authorized delivery/collection workflow confirms payment.
+- Only authorized roles may confirm COD collection.
+- Record collection amount, collector identity, timestamp and applicable delivery evidence.
+- Prevent duplicate COD collection.
+- Validate that the collected amount matches the outstanding amount.
+- Keep COD revenue distinct from online gateway revenue in reports.
+
+Never treat COD as a successful online transaction.
+
+---
+
+# 17. PHASE FIFTEEN — PAYMENT SECURITY HARDENING
+
+Inspect and improve:
+
+- Authentication
+- Customer order ownership
+- Admin permissions
+- Role-based access control
+- Gateway credential security
+- Secret validation
+- Input validation
+- Request schema validation
+- Rate limiting
+- CSRF protection where applicable
+- Callback security
+- Replay protection
+- Database query safety
+- Logging
+- Error handling
+- Sensitive data exposure
+
+Production requirements:
+
+1. Gateway credentials must remain on the backend.
+2. No secrets in frontend environment variables.
+3. Never log API passwords, access tokens or sensitive customer information.
+4. Never store card CVV, PIN or OTP.
+5. Use secure HTTPS URLs in production.
+6. Use secure cookie/session settings where applicable.
+7. Restrict Admin refund actions using existing role permissions.
+8. Add audit logs for sensitive payment operations.
+9. Prevent unauthorized access to payment records.
+10. Validate all financial amounts server-side.
+11. Prevent payment reference guessing and IDOR.
+12. Never expose stack traces or internal provider credentials to customers.
+
+Review existing production configuration.
+
+Never generate a fake default payment secret.
+
+If required environment variables are missing, fail safely and provide a clear server-side configuration error.
+
+---
+
+# 18. PHASE SIXTEEN — ADMIN PANEL: COMPLETE PAYMENT MANAGEMENT
+
+The Admin Panel must manage actual payment records, not fake frontend statistics.
+
+Inspect all existing payment-related Admin pages and APIs.
+
+Implement or improve:
+
+### Payment Dashboard
+
+- Total successful online payments
+- Total COD collections
+- Total pending payments
+- Total failed payments
+- Total refunded amount
+- Total partial refunds
+- Net collected amount
+- Payment success rate
+- Payment method distribution
+- Daily, weekly and monthly trends
+
+All metrics must come from verified backend/database data.
+
+Do not count pending or failed payments as collected revenue.
+
+Clearly distinguish:
+
+- Customer payment
+- Provider transaction
+- Merchant settlement
+- Refund
+- COD collection
+
+### Payment Transaction Management
+
+Admin must be able to:
+
+- View transaction details
+- Search transaction ID
+- Search order ID
+- Filter by date
+- Filter by payment method
+- Filter by status
+- View customer information according to permissions
+- View gateway references
+- View payment verification history
+- View refund attempts
+- Export authorized reports
+
+### Refund Management
+
+Admin must be able to:
+
+- Review refund requests
+- Approve or reject requests
+- Initiate actual gateway refunds
+- View provider refund status
+- Retry safely
+- View previous attempts
+- View partial refund history
+- Distinguish offline refunds
+- View audit records
+
+### Payment Method Settings
+
+Preserve the existing settings architecture.
+
+Clearly show:
+
+- Enabled/Disabled
+- Sandbox/Live
+- Provider connection status where verifiable
+- Missing configuration
+- Last successful verification
+- Configuration health
+
+Do not expose secret values in the browser.
+
+Admin UI must never imply that changing a display setting automatically changes the server's actual gateway credentials.
+
+---
+
+# 19. PHASE SEVENTEEN — PAYMENT REPORTS AND ANALYTICS
+
+Previously identified risk:
+
+Payment reports and analytics may calculate amounts incorrectly.
+
+Inspect every payment-related chart, report, CSV export and dashboard calculation.
+
+Implement consistent server-side aggregation.
+
+Requirements:
+
+- Verified successful payments only count as collected online revenue.
+- Pending payments are not revenue.
+- Failed payments are not revenue.
+- Cancelled payments are not revenue.
+- Refunds must be deducted correctly from net revenue.
+- Partial refunds must be counted accurately.
+- COD collection must be counted only after actual collection confirmation.
+- Date filters must use consistent timezone handling.
+- Tax must be calculated from the correct order/payment data.
+- Duplicate callbacks must not inflate statistics.
+- Reports must use the same calculation rules as dashboard charts.
+
+Example:
+
+Online Verified Payments: ৳100,000
+Successful Refunds: ৳10,000
+Net Online Payment Amount: ৳90,000
+
+Do not mix this figure with COD orders that have not yet been collected.
+
+Use the existing chart components and design.
+
+Do not redesign unrelated Admin pages.
+
+Add automated tests for aggregation correctness.
+
+---
+
+# 20. PHASE EIGHTEEN — PAYMENT AUDIT LOGS AND FINANCIAL TRACEABILITY
+
+Every important financial operation must be traceable.
+
+Record:
+
+- Payment attempt created
+- Gateway session requested
+- Gateway session created
+- Payment validation requested
+- Payment validation succeeded
+- Payment validation failed
+- IPN received
+- IPN rejected
+- Order payment finalized
+- Refund requested
+- Refund approved
+- Refund submitted
+- Refund verified
+- Refund failed
+- Refund retried
+- COD collected
+- Manual financial adjustment, if supported
+
+Each record should contain appropriate identifiers, timestamp, actor/system source and safe result information.
+
+Do not store sensitive credentials or unnecessary personal data in logs.
+
+Use the existing Audit Trail system where available.
+
+Do not create duplicate audit infrastructure unnecessarily.
+
+---
+
+# 21. PHASE NINETEEN — AUTOMATED TESTING
+
+Create or update comprehensive automated tests.
+
+Do not simply inspect existing test files and assume the tests pass.
+
+Run the actual test suite.
+
+### Payment Initiation Tests
+
+- Valid order initiation
+- Invalid order
+- Insufficient stock
+- Invalid amount
+- Invalid currency
+- Missing gateway credentials
+- Gateway timeout
+- Gateway failure
+- Database failure
+- Duplicate initiation
+
+### Payment Verification Tests
+
+- Valid successful payment
+- Failed payment
+- Cancelled payment
+- Incorrect amount
+- Incorrect currency
+- Incorrect transaction ID
+- Incorrect Store ID
+- Forged callback
+- Invalid IPN
+- Duplicate IPN
+- Replayed IPN
+- Provider timeout
+- Order update failure
+- Recovery after partial failure
+
+### Refund Tests
+
+- Full refund
+- Partial refund
+- Multiple partial refunds
+- Refund amount exceeding available balance
+- Duplicate refund request
+- Concurrent refund requests
+- Provider timeout
+- Refund API failure
+- Refund retry
+- Pending refund reconciliation
+- Manual offline refund
+- Unauthorized Admin refund
+
+### Checkout Tests
+
+- Coupon validation
+- Coupon rollback
+- Stock reservation
+- Stock release
+- Payment expiration
+- Duplicate checkout
+- Price manipulation
+- Concurrent purchase
+
+### Admin Tests
+
+- Authorized payment viewing
+- Unauthorized access rejection
+- Refund approval
+- Refund rejection
+- Payment method configuration
+- Report calculation
+- CSV date filtering
+
+Test actual business logic.
+
+Use mocked provider responses only for isolated automated tests. Clearly distinguish mocked tests from actual Sandbox Integration Tests.
+
+Never use mock payment success in production.
+
+---
+
+# 22. PHASE TWENTY — SANDBOX AND LIVE ENVIRONMENT
+
+Inspect the actual environment variable schema.
+
+Use the provider's official documented configuration.
+
+Keep Sandbox and Live credentials strictly separated.
+
+Requirements:
+
+- Sandbox API URL
+- Live API URL
+- Sandbox Store ID
+- Sandbox Store Password
+- Live Store ID
+- Live Store Password
+- Callback URLs
+- IPN URL
+- Refund API configuration, as applicable
+
+Do not guess credentials or API endpoints.
+
+Do not silently switch to Live if configuration is missing.
+
+Do not silently switch to Sandbox when a production payment is requested.
+
+Fail safely and clearly.
+
+Never commit secrets to GitHub.
+
+Update `.env.example` with placeholder names only.
+
+Document production configuration requirements without exposing real credentials.
+
+---
+
+# 23. PHASE TWENTY-ONE — PRODUCTION OBSERVABILITY AND RECOVERY
+
+Implement reliable monitoring and operational recovery.
+
+Where supported by the existing architecture, provide:
+
+- Pending payment reconciliation
+- Stuck payment attempt detection
+- Expired session handling
+- Unfinished order payment recovery
+- Pending refund reconciliation
+- Failed provider request monitoring
+- Duplicate event detection
+- Safe retry mechanisms
+- Payment health indicators
+
+Workers must be idempotent and safe to run more than once.
+
+Use the existing scheduler/worker architecture if available.
+
+Do not introduce unnecessary infrastructure.
+
+Make sure temporary gateway failures do not permanently corrupt order/payment state.
+
+---
+
+# 24. PHASE TWENTY-TWO — IMPLEMENTATION RULES
+
+Follow this exact sequence:
+
+**STEP 1 — READ**
+
+Read the entire payment-related implementation and its dependencies.
+
+**STEP 2 — VERIFY**
+
+Check whether each previously reported issue actually exists.
+
+**STEP 3 — DOCUMENT**
+
+Create an internal issue list containing:
+
+- Problem
+- Exact file
+- Root cause
+- Risk level
+- Required fix
+- Dependent modules
+
+**STEP 4 — DESIGN**
+
+Plan the smallest safe architecture changes.
+
+**STEP 5 — IMPLEMENT**
+
+Fix each confirmed issue in the appropriate layers:
+
+- Frontend
+- Backend API
+- Middleware
+- Services
+- Controllers/Routes
+- Database Models
+- Database Indexes
+- Background Workers
+- Admin Panel
+- Configuration
+- Tests
+
+**STEP 6 — REVIEW**
+
+Review all changed files for unintended side effects.
+
+**STEP 7 — TEST**
+
+Run relevant tests, TypeScript checks, lint and production build.
+
+**STEP 8 — REGRESSION TEST**
+
+Ensure existing checkout, COD, online payment, order history, stock, coupon and Admin features still work.
+
+**STEP 9 — FINAL AUDIT**
+
+Recheck all identified payment risks.
+
+Do not skip any phase.
+
+Do not stop after fixing only the first visible problem.
+
+---
+
+# 25. REQUIRED ACCEPTANCE CRITERIA
+
+The implementation is not complete until all applicable criteria are satisfied.
+
+[ ] Selecting bKash does not automatically mark an order as paid.
+
+[ ] Selecting Nagad does not automatically mark an order as paid.
+
+[ ] Selecting Card does not automatically mark an order as paid.
+
+[ ] Customer is sent to the real supported gateway checkout.
+
+[ ] Customer authorizes payment through the provider.
+
+[ ] Backend verifies the actual transaction.
+
+[ ] Amount and currency are independently validated.
+
+[ ] Invalid transactions are rejected.
+
+[ ] Successful payments update orders reliably.
+
+[ ] Duplicate callbacks cannot duplicate payment processing.
+
+[ ] Payment/order state cannot remain permanently inconsistent without recovery.
+
+[ ] Gateway session creation is safely recorded.
+
+[ ] Gateway timeout is handled safely.
+
+[ ] Refunds call the actual provider API when applicable.
+
+[ ] Refund is not marked successful before provider confirmation.
+
+[ ] Refund retries are safe and traceable.
+
+[ ] Concurrent refunds cannot exceed the refundable amount.
+
+[ ] Partial refunds preserve the correct remaining balance.
+
+[ ] Admin manual online orders cannot bypass gateway initiation and verification.
+
+[ ] COD remains unpaid until collection is confirmed.
+
+[ ] Stock and coupons remain consistent.
+
+[ ] Payment reports exclude unverified payments.
+
+[ ] Admin financial operations are authorized and audited.
+
+[ ] Production secrets are never exposed.
+
+[ ] TypeScript and production builds pass.
+
+[ ] Relevant automated tests pass.
+
+[ ] Existing unrelated website functionality and design remain unchanged.
+
+---
+
+# 26. FINAL RESPONSE REQUIREMENTS
+
+After implementation, provide a detailed engineering report.
+
+Include:
+
+1. Complete list of verified original issues.
+2. Root cause of each issue.
+3. Exact files changed.
+4. What was changed in each file.
+5. Database schema/index changes.
+6. API changes, if any.
+7. Payment state machine details.
+8. Refund state machine details.
+9. SSLCommerz verification implementation.
+10. IPN security improvements.
+11. Admin Panel improvements.
+12. Analytics/report improvements.
+13. Environment variables required.
+14. Automated tests executed.
+15. Test pass/fail results.
+16. TypeScript result.
+17. Lint result.
+18. Production build result.
+19. Sandbox tests actually completed.
+20. Tests blocked by missing credentials or provider access.
+21. Remaining risks and required deployment actions.
+
+Use the following status labels:
+
+- FIXED AND TESTED
+- FIXED BUT EXTERNAL VERIFICATION REQUIRED
+- NOT REPRODUCED
+- BLOCKED BY MISSING CREDENTIALS
+- NOT IMPLEMENTED
+- REQUIRES MERCHANT/PROVIDER APPROVAL
+
+Never claim that a real payment, refund or bank settlement succeeded unless it was actually verified through the provider.
+
+Never claim Production Ready merely because the frontend works or the build passes.
+
+---
+
+# FINAL NON-NEGOTIABLE DIRECTIVE
+
+I want a real-world financial transaction system, not a demo, not a mockup and not a frontend-only implementation.
+
+Financial correctness, transaction integrity, idempotency, security, database consistency and accurate Admin reporting are mandatory.
+
+Inspect first. Understand the existing architecture. Verify the root causes. Implement the necessary fixes. Test the entire payment lifecycle. Recheck every financial risk.
+
+Preserve the existing project, existing UI design, existing URLs, existing components and unrelated business logic.
+
+**Do not make unnecessary changes. Do not leave confirmed critical payment vulnerabilities unresolved. Do not hide incomplete work behind success messages.**
+
+The final goal is a secure, reliable and auditable production-grade payment system suitable for real customer transactions, subject to successful merchant onboarding, provider approval, deployment configuration and real Sandbox/Live verification.

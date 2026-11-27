@@ -1,0 +1,1047 @@
+# MASTER PROMPT: COMPLETE E-COMMERCE PRODUCTION READINESS AUDIT, ROOT CAUSE ANALYSIS, FIXES & FINAL VERIFICATION
+
+## PROJECT TYPE
+Single-Vendor Full-Stack E-Commerce Website
+
+## EXECUTION PRIORITY
+CRITICAL — COMPLETE SYSTEM-WIDE PRODUCTION VERIFICATION
+
+## EXECUTION MODE
+FULL REPOSITORY INSPECTION → FEATURE VERIFICATION → ROOT CAUSE ANALYSIS → TARGETED IMPLEMENTATION → INTEGRATION TESTING → REGRESSION TESTING → FINAL PRODUCTION READINESS REPORT.
+
+---
+
+# 1. YOUR ROLE
+
+Act as a Senior Full-Stack Software Architect, Senior React/TypeScript Engineer, Node.js/Express Backend Engineer, MongoDB Database Engineer, FinTech Payment Integration Specialist, Application Security Engineer and QA Automation Engineer.
+
+Your responsibility is to inspect my entire existing e-commerce project and verify whether its important features work correctly in a real-world production environment.
+
+This is NOT a request to redesign or rebuild my existing project.
+
+My project already contains frontend pages, backend APIs, database models, customer authentication, payment integration, product reviews, shopping cart, order management, admin dashboard, notifications, search suggestions and other e-commerce features.
+
+Your job is to understand the existing implementation and make sure everything actually works.
+
+**MOST IMPORTANT: A feature that looks functional on the frontend but does not work correctly through the backend and database is NOT considered complete.**
+
+You must verify the entire functionality from the user interface to the actual database operation.
+
+If a feature is already implemented correctly and passes verification, leave it unchanged.
+
+If a feature is incomplete, broken, insecure or incorrectly implemented, identify its root cause and fix it properly.
+
+Do not perform superficial fixes.
+
+---
+
+# 2. STRICT PROJECT PRESERVATION RULES
+
+Before modifying anything, read and understand the complete project.
+
+You MUST preserve:
+
+- Existing UI design and visual identity.
+- Existing color system.
+- Existing typography.
+- Existing components.
+- Existing business logic.
+- Existing working functions.
+- Existing API endpoints.
+- Existing URLs and route structures.
+- Existing database architecture.
+- Existing admin panel structure.
+- Existing navigation.
+- Existing responsive layouts.
+- Existing integrations.
+
+DO NOT:
+
+- Redesign unrelated pages.
+- Replace existing components unnecessarily.
+- Delete existing functionality.
+- Rename routes without a verified technical requirement.
+- Replace existing business logic with simplified implementations.
+- Introduce duplicate APIs or database models.
+- Create fake frontend-only functionality.
+- Add mock data to production features.
+- Make unnecessary architectural changes.
+- Change unrelated functionality while fixing another feature.
+
+Only modify confirmed problematic areas and their necessary dependencies.
+
+If a shared component must be changed, inspect every place where that component is used and prevent regressions.
+
+---
+
+# 3. PHASE ONE — COMPLETE PROJECT INSPECTION
+
+Inspect the complete repository, including:
+
+- Frontend source code.
+- Backend source code.
+- API routes.
+- Controllers.
+- Services.
+- Middleware.
+- Database models.
+- Database schemas.
+- Database indexes.
+- Authentication modules.
+- Payment modules.
+- Order modules.
+- Review modules.
+- Admin modules.
+- Notification modules.
+- Search modules.
+- Shared components.
+- Hooks.
+- Context providers or state management.
+- Configuration.
+- Environment variables.
+- Background workers.
+- Scheduled jobs.
+- Existing automated tests.
+
+Build a dependency map of the important features.
+
+For each feature, determine:
+
+1. Does the frontend exist?
+2. Does the backend API exist?
+3. Is the database model correct?
+4. Is the API connected to the correct database?
+5. Is authentication implemented?
+6. Is authorization implemented?
+7. Is validation implemented?
+8. Are errors handled correctly?
+9. Does the feature work in real user scenarios?
+10. Are there any duplicate or conflicting implementations?
+
+Do not assume a feature works merely because its component or API exists.
+
+---
+
+# 4. PHASE TWO — COMPLETE PAYMENT SYSTEM VERIFICATION
+
+Payment is one of the highest-priority areas.
+
+Inspect the complete payment lifecycle.
+
+Verify:
+
+- Checkout payment selection.
+- Payment initiation.
+- Gateway session creation.
+- SSLCommerz integration.
+- bKash payment through supported gateway channels.
+- Nagad payment through supported gateway channels.
+- Debit and credit card payment through supported gateway channels.
+- Success callback.
+- Failure callback.
+- Cancel callback.
+- IPN processing.
+- Server-side transaction validation.
+- Amount validation.
+- Currency validation.
+- Order-payment association.
+- Transaction record creation.
+- Payment status updates.
+- Order status updates.
+- Refund processing.
+- Partial refunds.
+- Refund retry.
+- Payment reconciliation.
+- Admin payment management.
+- Payment reports.
+
+## Critical real-world payment requirements
+
+Selecting bKash, Nagad or Card must NEVER automatically mark an order as paid.
+
+The real-world payment flow must be:
+
+1. Customer selects an online payment method.
+2. Backend validates the order and payable amount.
+3. Backend creates a payment attempt.
+4. Backend initiates the real payment gateway session.
+5. Customer completes payment through the provider's authorized checkout.
+6. Backend independently validates the transaction with the provider.
+7. Backend confirms the payment only after successful verification.
+8. The corresponding order is updated safely.
+9. Admin reports reflect the verified transaction.
+
+Never trust a frontend success response.
+
+Never trust a redirect URL alone.
+
+Never treat payment initiation as payment completion.
+
+Never collect customer PIN, OTP, card CVV or banking passwords on the website.
+
+Inspect whether payment verification and order updates are consistent and recoverable.
+
+Verify duplicate callbacks, IPN retries, gateway timeouts, transaction records, refunds, refund amounts and concurrent refund requests.
+
+The Admin Panel must never display a refund as completed merely because a database status was changed.
+
+A real gateway refund must be verified through the provider's supported refund workflow.
+
+For COD, the order must remain unpaid until actual collection is confirmed through the authorized workflow.
+
+**Important:** Actual money movement must happen through the payment provider's supported payment flow. Do not claim that the merchant's bank account has received funds merely because a payment was verified. Merchant settlement must be verified separately through provider settlement information.
+
+If real Sandbox or Live credentials are unavailable, perform code-level and automated verification, then clearly report which external tests remain blocked.
+
+---
+
+# 5. PHASE THREE — CUSTOMER AUTHENTICATION VERIFICATION
+
+Inspect the complete authentication system.
+
+Verify:
+
+- Customer registration.
+- Customer login.
+- Logout.
+- Session management.
+- Access token handling.
+- Refresh token handling, if implemented.
+- Password hashing.
+- Password validation.
+- Email validation.
+- Duplicate email protection.
+- Account status.
+- Protected routes.
+- Customer profile.
+- Authentication persistence.
+- Unauthorized access handling.
+- Error handling.
+- Security controls.
+
+## Registration flow
+
+Test the complete registration process:
+
+1. Customer opens the registration page.
+2. Enters name.
+3. Enters email.
+4. Enters password.
+5. Enters confirm password.
+6. Submits the form.
+7. Backend validates the information.
+8. Backend checks whether the email already exists.
+9. Password is securely hashed.
+10. Customer account is created in MongoDB.
+11. Authentication/session is established according to the existing architecture.
+12. Customer is redirected to the correct destination.
+
+**REDIRECTION IS MANDATORY TO VERIFY.**
+
+If a customer registers from a protected or previous page, preserve the intended destination where appropriate.
+
+If no previous destination exists, redirect to the homepage.
+
+Do not leave a successfully registered customer stuck on the registration page.
+
+Test failed registration, duplicate email, invalid password and network failure as well.
+
+## Google Authentication
+
+Inspect the complete Google OAuth implementation.
+
+Verify:
+
+- Google authentication button.
+- Correct OAuth client configuration.
+- Popup behavior.
+- Authorized origins.
+- Callback handling.
+- ID token verification on the backend.
+- Google account identity validation.
+- Existing account linking.
+- New account creation.
+- Duplicate account prevention.
+- Session creation.
+- Correct redirect.
+- Popup closing behavior.
+
+The intended user experience:
+
+1. Customer clicks Continue with Google.
+2. The official Google authentication interface opens.
+3. Available Google accounts are shown according to Google's own account-selection behavior and browser session.
+4. Customer selects an account.
+5. Google completes authentication.
+6. Backend verifies the returned identity token.
+7. Backend creates or links the account safely.
+8. Authentication is established.
+9. The authentication popup/window closes when the integration supports that flow.
+10. The main website navigates to the intended destination.
+
+IMPORTANT:
+
+Do not assume that Google will always display a list of Gmail accounts. That behavior depends on Google's authentication interface, browser session and account-selection settings.
+
+Do not request the customer's Google password on my website.
+
+Do not allow the Google callback to open my complete website inside an unwanted popup.
+
+If the current architecture uses Google Identity Services popup mode, follow its documented callback flow.
+
+If it uses OAuth authorization code or redirect mode, follow the correct documented flow for that architecture.
+
+Do not mix incompatible OAuth flows.
+
+## Facebook Authentication
+
+Verify:
+
+- Facebook Login configuration.
+- App ID configuration.
+- Authorized redirect URI.
+- OAuth response handling.
+- Backend token validation.
+- User identity verification.
+- Email availability handling.
+- Existing account linking.
+- New account creation.
+- Session establishment.
+- Popup closing or redirect handling.
+- Correct final navigation.
+
+If Facebook does not provide an email address, handle that situation safely without creating an invalid account.
+
+Never trust an unverified Facebook user ID or frontend-supplied profile data.
+
+## Authentication acceptance criteria
+
+- Registration works end to end.
+- Login works end to end.
+- Google authentication works end to end.
+- Facebook authentication works end to end.
+- Customer accounts are stored correctly.
+- Duplicate accounts are prevented or safely linked.
+- Admin customer counts reflect actual registered accounts.
+- Authentication errors are properly displayed.
+- Successful authentication never leaves the user unnecessarily stuck on the authentication page.
+- Intended destination is preserved.
+- No unwanted authentication popup remains open.
+
+---
+
+# 6. PHASE FOUR — PRODUCT REVIEW SYSTEM
+
+Inspect the Product Details Page review system and the complete backend review architecture.
+
+The review system must follow real-world e-commerce rules.
+
+## Review eligibility
+
+Verify whether:
+
+- Only authenticated customers can submit reviews.
+- Customers can review only products they actually purchased.
+- The relevant order is delivered/completed.
+- The customer purchased the specific product being reviewed.
+- A customer cannot submit unlimited duplicate reviews for the same eligible purchase.
+- The backend independently verifies review eligibility.
+- Review ownership is protected.
+- Review editing and deletion follow the existing business rules.
+- Admin moderation works correctly, if supported.
+
+Do not rely on frontend button visibility as proof of review authorization.
+
+## Review submission
+
+Verify:
+
+- Rating validation.
+- Review text validation.
+- Product ID validation.
+- Customer ID association.
+- Order/purchase association.
+- Duplicate review protection.
+- Database persistence.
+- Error handling.
+- Review moderation.
+- Review status.
+- Average rating calculation.
+- Total review count.
+
+After a successful review submission, the Product Details Page must display the correct updated information according to the existing moderation policy.
+
+## Review display
+
+Verify:
+
+- Average rating.
+- Total number of reviews.
+- Rating distribution.
+- Latest reviews.
+- Pagination or loading behavior.
+- Empty state.
+- Responsive layout.
+
+All review statistics must come from real backend/database data.
+
+Never use fake review counts or fabricated customer reviews.
+
+---
+
+# 7. PHASE FIVE — HOMEPAGE LATEST REVIEW SECTION
+
+Inspect the homepage and determine whether a dedicated customer review section exists immediately ABOVE the Footer.
+
+Required placement:
+
+Homepage Content → Latest Customer Reviews Section → Footer
+
+The review section should display the latest four eligible customer reviews.
+
+Requirements:
+
+1. Display exactly four reviews when at least four eligible reviews exist.
+2. Display fewer than four when fewer than four eligible reviews exist.
+3. Fetch the latest reviews from the backend.
+4. Sort using the actual review creation/approval timestamp according to the existing moderation policy.
+5. Show genuine customer information according to privacy rules.
+6. Show the actual product name or product image where available.
+7. Show the real rating.
+8. Show the actual review text.
+9. Do not display pending or rejected reviews publicly.
+10. Do not display fabricated reviews.
+11. Handle loading, empty and error states.
+
+## Visual design requirements
+
+Inspect the existing homepage design system first.
+
+If the section already exists and works correctly, do not change it.
+
+If missing or incomplete, create a premium, visually appealing review section consistent with the existing website.
+
+The section should include:
+
+- A polished section heading.
+- A short supporting description.
+- A premium review-card layout.
+- Appropriate spacing.
+- Consistent typography.
+- Attractive rating presentation.
+- Product/customer visual information where available.
+- A suitable visual treatment or decorative visual element that fits the existing brand.
+
+Do not introduce unrelated stock images or fake customer portraits.
+
+Do not redesign the homepage or footer.
+
+The new section must appear directly above the existing footer.
+
+Make the layout fully responsive.
+
+---
+
+# 8. PHASE SIX — ORDER CREATION AND ADMIN DASHBOARD COUNTS
+
+Inspect the complete customer order lifecycle.
+
+Verify:
+
+- Checkout submission.
+- Order creation.
+- Order database persistence.
+- Order number generation.
+- Customer association.
+- Product association.
+- Quantity.
+- Price calculation.
+- Shipping charge.
+- Tax.
+- Discount.
+- Coupon.
+- Payment status.
+- Order status.
+- Inventory update.
+- Duplicate submission protection.
+
+## Admin dashboard count verification
+
+When a customer places a valid order, the Admin Panel must reflect the correct order information.
+
+Verify:
+
+- Total orders.
+- Pending orders.
+- Processing orders.
+- Shipped orders.
+- Delivered orders.
+- Cancelled orders.
+- Unpaid orders.
+- Paid orders.
+- Refund-related orders, if supported.
+
+These counts must come from actual backend/database aggregation.
+
+Do not hardcode dashboard statistics.
+
+Do not increment counters optimistically without confirming the backend result.
+
+Prevent duplicate counting when callbacks, API retries or page refreshes occur.
+
+Ensure the dashboard refreshes correctly using the existing data-fetching or real-time architecture.
+
+If real-time updates are not supported, implement a reliable refresh or invalidation strategy consistent with the current project.
+
+---
+
+# 9. PHASE SEVEN — ADMIN TOP BAR NOTIFICATIONS
+
+Inspect the complete Admin Top Bar notification system.
+
+Determine whether notifications are genuinely generated by backend events or merely displayed as static frontend content.
+
+Verify the following events:
+
+- New customer registration.
+- New order creation.
+- Successful payment.
+- Failed payment.
+- Refund request.
+- Refund status update.
+- New customer review, if applicable.
+- Important stock alerts, if supported.
+- Other existing Admin notification events.
+
+## Notification requirements
+
+1. Notifications must be generated from real events.
+2. Notifications must be persisted in the database.
+3. Notifications must be associated with the correct recipient or Admin audience.
+4. Notification badge count must be accurate.
+5. Unread notifications must be distinguishable.
+6. Clicking a notification must open the correct related page.
+7. Mark as read must update the backend.
+8. Mark all as read must update the backend.
+9. Notifications must not be duplicated by repeated events.
+10. Unauthorized users must not access protected notifications.
+11. Pagination or loading must work for large notification lists.
+12. Empty and error states must be handled.
+
+Inspect whether the current project uses polling, WebSockets, Server-Sent Events or another real-time mechanism.
+
+Preserve the existing architecture if it works.
+
+Do not introduce unnecessary real-time infrastructure.
+
+If notifications are intended to update in real time, verify that the implementation actually works in the deployed environment.
+
+---
+
+# 10. PHASE EIGHT — SEARCH BAR AUTOSUGGESTION
+
+Inspect the existing website search bar.
+
+Verify:
+
+- Search input behavior.
+- Autosuggestion dropdown.
+- Product search API.
+- Product name matching.
+- Category matching, if supported.
+- Search result relevance.
+- Debouncing.
+- Loading state.
+- Empty state.
+- Error state.
+- Keyboard navigation.
+- Enter key behavior.
+- Escape key behavior.
+- Outside click behavior.
+- Mobile behavior.
+- Search result navigation.
+
+## UX requirements
+
+The autosuggestion dropdown must:
+
+- Open smoothly.
+- Have polished spacing.
+- Match the existing design system.
+- Avoid unnecessary flickering.
+- Avoid showing stale results.
+- Close appropriately.
+- Remain usable on mobile.
+- Prevent horizontal overflow.
+- Show useful product information without overcrowding.
+
+Use debouncing and request cancellation or stale-response protection where appropriate.
+
+Do not send an API request for every keystroke without considering performance.
+
+Do not display fabricated suggestions.
+
+Do not change the existing search URL structure unless absolutely necessary.
+
+---
+
+# 11. PHASE NINE — COMPLETE RESPONSIVE VERIFICATION
+
+Inspect the complete website across different viewport sizes.
+
+At minimum verify:
+
+- Small mobile.
+- Large mobile.
+- Tablet.
+- Laptop.
+- Desktop.
+- Large desktop.
+
+Inspect:
+
+- Homepage.
+- Header.
+- Navigation.
+- Search.
+- Product cards.
+- Product Details Page.
+- Cart.
+- Checkout.
+- Authentication pages.
+- Customer account pages.
+- Order history.
+- Review section.
+- Footer.
+- Admin dashboard.
+- Admin tables.
+- Admin forms.
+- Notification dropdown.
+- Search suggestion dropdown.
+- Modals and popovers.
+
+Fix only confirmed responsive issues.
+
+Requirements:
+
+- No unwanted horizontal overflow.
+- No clipped content.
+- No overlapping buttons.
+- No broken navigation.
+- No unreadable text.
+- No inaccessible form controls.
+- No broken card layout.
+- No unnecessary fixed widths.
+- No unwanted mobile scrolling behavior.
+
+Preserve the existing visual identity.
+
+---
+
+# 12. PHASE TEN — SCROLLBAR DESIGN AND OVERFLOW
+
+Inspect the entire project for unnecessary or unattractive scrollbars.
+
+Identify:
+
+- Accidental horizontal scrollbars.
+- Nested scrolling problems.
+- Unwanted body overflow.
+- Dropdown scrollbars.
+- Modal scrolling problems.
+- Admin table overflow.
+- Mobile viewport overflow.
+
+Requirements:
+
+1. Remove accidental horizontal overflow.
+2. Preserve necessary vertical scrolling.
+3. Use consistent scrollbar styling where appropriate.
+4. Keep scrollbars accessible and usable.
+5. Do not hide necessary scrollbars in a way that prevents users from discovering scrollable content.
+6. Do not globally apply overflow-hidden to hide layout bugs.
+7. Do not break modal, dropdown or table scrolling.
+
+Any visual improvement must follow the existing design system.
+
+---
+
+# 13. PHASE ELEVEN — ADMIN PANEL FULL VERIFICATION
+
+Inspect all existing Admin Panel pages and navigation modules.
+
+Verify:
+
+- Dashboard.
+- Products.
+- Categories.
+- Orders.
+- Customers.
+- Payments.
+- Refunds.
+- Reviews.
+- Notifications.
+- Inventory.
+- Reports.
+- Analytics.
+- Settings.
+- Existing additional modules.
+
+For every module, inspect:
+
+- List.
+- Search.
+- Filter.
+- Pagination.
+- View details.
+- Create.
+- Edit.
+- Delete.
+- Validation.
+- Backend authorization.
+- Database persistence.
+- Error handling.
+
+Only test and modify CRUD operations that actually exist in the project.
+
+Do not create unnecessary new modules.
+
+Admin dashboard data must be accurate and backend-driven.
+
+All sensitive actions must have proper role-based authorization.
+
+---
+
+# 14. PHASE TWELVE — DATABASE AND BACKEND INTEGRITY
+
+Inspect the database layer and all related backend APIs.
+
+Verify:
+
+- Correct schemas.
+- Required fields.
+- Data types.
+- References.
+- Indexes.
+- Unique constraints.
+- Validation.
+- Query performance.
+- Pagination.
+- Error handling.
+- Authorization.
+- Atomic updates where required.
+- Transaction consistency.
+
+Check for:
+
+- Duplicate order records.
+- Duplicate payment records.
+- Duplicate customer accounts.
+- Duplicate reviews.
+- Incorrect notification counts.
+- Incorrect product review statistics.
+- Incorrect inventory calculations.
+- Inconsistent order/payment states.
+
+Do not create new database models if an existing model can safely support the required functionality.
+
+Add or modify indexes only when justified by actual query patterns and data integrity requirements.
+
+---
+
+# 15. PHASE THIRTEEN — PERFORMANCE AND SECURITY
+
+Inspect the complete project for production risks.
+
+Verify:
+
+- API response performance.
+- Database query efficiency.
+- Unnecessary repeated requests.
+- Memory leaks.
+- Duplicate event listeners.
+- Unnecessary rerenders.
+- Missing cleanup.
+- Unhandled promise rejections.
+- Insecure API endpoints.
+- Missing authorization.
+- Input validation.
+- Rate limiting.
+- Sensitive information exposure.
+- Authentication token security.
+- Payment credential security.
+
+Do not expose secrets in frontend code.
+
+Do not log passwords, tokens, gateway credentials or sensitive payment information.
+
+Use server-side validation for all important financial and business operations.
+
+---
+
+# 16. PHASE FOURTEEN — ROOT CAUSE ANALYSIS AND FIXING POLICY
+
+This is a mandatory phase.
+
+For every identified problem:
+
+1. Reproduce the issue if possible.
+2. Identify the exact source file.
+3. Trace the execution path.
+4. Identify the root cause.
+5. Determine the affected frontend components.
+6. Determine the affected backend APIs.
+7. Determine the affected database models.
+8. Determine the affected admin modules.
+9. Implement the smallest safe complete fix.
+10. Add regression tests.
+11. Verify the original issue no longer occurs.
+
+Do not merely fix the visible symptom.
+
+Example:
+
+If Admin order count is incorrect, investigate:
+
+- Order creation.
+- Database persistence.
+- Order status.
+- Aggregation query.
+- Dashboard API.
+- Frontend data mapping.
+- Cache invalidation.
+- Duplicate counting.
+
+Do not simply change the displayed number in the frontend.
+
+Example:
+
+If Google authentication redirects incorrectly, inspect:
+
+- OAuth configuration.
+- Callback.
+- Backend token verification.
+- Session establishment.
+- Intended destination.
+- Popup lifecycle.
+- Router navigation.
+
+Fix the actual root cause.
+
+---
+
+# 17. PHASE FIFTEEN — AUTOMATED TESTING
+
+Create or update tests for all confirmed changes.
+
+Test:
+
+### Payment
+- Real backend payment initiation logic.
+- Payment verification.
+- Invalid transaction rejection.
+- Duplicate callback.
+- Refund amount validation.
+- Partial refund.
+- Refund retry.
+- Order update consistency.
+
+### Authentication
+- Registration.
+- Login.
+- Duplicate email.
+- Invalid password.
+- Google authentication callback.
+- Facebook authentication callback.
+- Session persistence.
+- Redirect destination.
+
+### Reviews
+- Authorized review.
+- Unauthorized review.
+- Unverified purchase.
+- Duplicate review.
+- Review persistence.
+- Average rating.
+- Latest four review selection.
+
+### Orders and Admin
+- Order creation.
+- Duplicate submission.
+- Dashboard counts.
+- Admin authorization.
+- Notification creation.
+- Notification read status.
+
+### Search and UI
+- Autosuggestion behavior.
+- Debouncing.
+- Keyboard navigation.
+- Empty state.
+- Responsive layout.
+- Overflow behavior.
+
+Use mocks only for isolated automated tests.
+
+Clearly distinguish mocked integration tests from actual external provider tests.
+
+---
+
+# 18. PHASE SIXTEEN — FINAL REGRESSION TESTING
+
+After implementing fixes, recheck the entire existing user journey.
+
+Customer journey:
+
+Homepage → Search → Product Details → Add to Cart → Cart → Checkout → Payment → Order Confirmation → Order History → Delivered Order → Submit Review.
+
+Authentication journey:
+
+Account Creation → Backend Validation → Database Persistence → Session Establishment → Redirect to Intended Page.
+
+Social authentication journey:
+
+Google/Facebook → Provider Authentication → Backend Verification → Account Creation/Linking → Session → Popup Close/Redirect.
+
+Admin journey:
+
+Admin Login → Dashboard → New Order Notification → Order Count → Order Details → Payment Status → Review Management → Customer Notifications → Reports.
+
+Verify that changes in one module do not break another module.
+
+---
+
+# 19. FINAL ACCEPTANCE CRITERIA
+
+Do not consider this task complete until every applicable item has been checked.
+
+[ ] Online payments use the actual supported payment gateway.
+
+[ ] Payment cannot become successful from frontend-only actions.
+
+[ ] Backend independently verifies transactions.
+
+[ ] Order status and payment status remain consistent.
+
+[ ] Refund workflow is correctly verified.
+
+[ ] Authentication works through frontend, backend and database.
+
+[ ] Google authentication works according to the configured OAuth flow.
+
+[ ] Facebook authentication works according to the configured OAuth flow.
+
+[ ] Successful registration redirects correctly.
+
+[ ] Successful login redirects correctly.
+
+[ ] No unwanted authentication popup remains open.
+
+[ ] Product reviews are restricted to eligible customers.
+
+[ ] Review data persists correctly.
+
+[ ] Average ratings and review counts are accurate.
+
+[ ] Homepage displays the latest four eligible reviews above the footer.
+
+[ ] No fake reviews are displayed.
+
+[ ] Admin order counts reflect real database records.
+
+[ ] Admin notifications originate from actual backend events.
+
+[ ] Notification counts and read status are accurate.
+
+[ ] Search autosuggestions work smoothly.
+
+[ ] Website is responsive across supported viewport sizes.
+
+[ ] No accidental horizontal overflow exists.
+
+[ ] Scrollbars are consistent and usable.
+
+[ ] Admin Panel data is backend-driven.
+
+[ ] Existing functionality remains intact.
+
+[ ] Relevant automated tests pass.
+
+[ ] TypeScript checks pass.
+
+[ ] Lint passes.
+
+[ ] Production build passes.
+
+[ ] Remaining external integration tests are documented.
+
+---
+
+# 20. FINAL ENGINEERING REPORT
+
+After completing the work, provide a detailed report containing:
+
+1. Overall project verification result.
+2. Features that were already working correctly.
+3. Features that were partially implemented.
+4. Confirmed bugs.
+5. Root cause of every confirmed bug.
+6. Exact files modified.
+7. Summary of changes made.
+8. Backend API verification.
+9. Database verification.
+10. Payment gateway verification.
+11. Authentication verification.
+12. Review system verification.
+13. Homepage latest review section verification.
+14. Admin dashboard count verification.
+15. Admin notification verification.
+16. Search autosuggestion verification.
+17. Responsive testing results.
+18. Scrollbar and overflow testing results.
+19. Automated test results.
+20. TypeScript and lint results.
+21. Production build results.
+22. External credentials or configuration still required.
+23. Remaining risks.
+24. Deployment checklist.
+
+Use these status labels:
+
+- VERIFIED WORKING
+- FIXED AND TESTED
+- FIXED — EXTERNAL VERIFICATION REQUIRED
+- NOT REPRODUCED
+- BLOCKED BY MISSING CREDENTIALS
+- NOT IMPLEMENTED
+- REQUIRES MANUAL VERIFICATION
+
+Never claim that a payment, refund, OAuth login or notification was successfully tested if it was not actually tested.
+
+Never claim that the project is fully production-ready merely because the frontend renders or the production build succeeds.
+
+---
+
+# FINAL NON-NEGOTIABLE INSTRUCTION
+
+I want a real-world, fully integrated, reliable single-vendor e-commerce platform.
+
+I do not want frontend-only fixes, fake data, fake payment success, static dashboard numbers or superficial UI changes.
+
+Inspect the complete existing project first.
+
+Understand every relevant module.
+
+Find and verify the actual root causes.
+
+Fix every confirmed issue properly.
+
+Test the frontend, backend, database, APIs, authentication, payments, reviews, Admin Panel, notifications, search and responsive behavior.
+
+If something already works correctly, preserve it.
+
+If something does not work correctly, fix it completely.
+
+Do not make unnecessary changes to existing business logic, functions, components, URLs, routes or UI design.
+
+**The final result must be a properly verified, secure, maintainable and production-oriented e-commerce application—not just a visually complete website.**

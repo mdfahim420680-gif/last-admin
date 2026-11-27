@@ -1,0 +1,931 @@
+# MASTER PROMPT: PREMIUM FULL-PAGE AUTHENTICATION EXPERIENCE + COMPLETE PRODUCTION-LEVEL AUTHENTICATION INTEGRATION
+
+## ROLE & RESPONSIBILITY
+
+Act as a Principal Software Engineer, Senior Full-Stack Architect, React & TypeScript Specialist, UI/UX Design Engineer, Backend Security Engineer, OAuth Integration Specialist, MongoDB Database Architect, and QA Automation Engineer.
+
+Your responsibility is to transform my existing authentication experience into a premium, fully functional, production-grade authentication system using the provided reference image.
+
+This is an existing e-commerce project.
+
+You must investigate the existing implementation, understand the current authentication architecture, identify actual problems, and implement the required improvements without unnecessarily changing unrelated code.
+
+**This is not a frontend-only design task. The complete authentication workflow must work across frontend, backend, API, database, routing, and admin panel.**
+
+---
+
+# PHASE 1 — STUDY THE REFERENCE IMAGE AND EXISTING PROJECT
+
+I am providing a reference image showing a premium green-themed e-commerce registration page.
+
+Study the image carefully and use it as the primary visual reference.
+
+The desired design includes:
+
+- Premium light-green background.
+- Green decorative visual elements.
+- Brand logo and branding.
+- Large promotional visual section on the left.
+- Shopping-related promotional image.
+- Security/trust badge.
+- Promotional headline and description.
+- Shopping benefit highlights.
+- Clean white registration form panel on the right.
+- Full Name field.
+- Email Address field.
+- Password field.
+- Confirm Password field.
+- Password visibility controls.
+- Premium green Create Account button.
+- Google signup button.
+- Facebook signup button.
+- Terms of Service and Privacy Policy links.
+- Sign In navigation.
+
+Reproduce the reference image's overall composition, visual hierarchy, proportions, spacing, colors, typography, and premium appearance as closely as practical.
+
+However, adapt the design to my existing website's branding, logo, color system, typography, and responsive architecture.
+
+Do not blindly copy the ShopVista brand name or logo from the reference image. Use my existing project's actual brand identity.
+
+## Mandatory project investigation
+
+Before implementing anything, inspect:
+
+1. Existing authentication pages.
+2. Existing registration modal or popup.
+3. Existing login modal or popup.
+4. Navbar account icon.
+5. Authentication routes.
+6. Existing router implementation.
+7. Authentication Context, Store, Hooks, or State Management.
+8. Registration API.
+9. Login API.
+10. Authentication controllers and services.
+11. User Mongoose model.
+12. Password hashing and validation.
+13. JWT/session implementation.
+14. Google OAuth integration.
+15. Facebook OAuth integration.
+16. Backend authentication middleware.
+17. Admin customer/user management.
+18. Dashboard customer statistics.
+19. Existing redirect and protected-route logic.
+20. Existing tests.
+
+Determine which features are already working and which are broken or incomplete.
+
+Do not create duplicate authentication systems.
+
+---
+
+# PHASE 2 — NEW PREMIUM FULL-PAGE REGISTRATION DESIGN
+
+## A. Replace the Registration Modal Experience
+
+Currently, clicking the account or Create Account action may open a registration form inside a modal, popup, or backdrop overlay.
+
+I do not want the new registration experience to open inside a modal.
+
+The desired behavior is:
+
+**When a customer clicks the Navbar Account Icon or the relevant Create Account action, navigate to a dedicated full-page registration route.**
+
+For example, use an appropriate existing authentication route if one already exists.
+
+If a dedicated registration route does not exist, create one that follows the existing routing architecture and naming conventions.
+
+Do not create unnecessary duplicate routes.
+
+The new page must be a normal full-page application route, not:
+
+- A modal.
+- A backdrop overlay.
+- A drawer.
+- A floating dialog.
+- A registration popup.
+
+The existing Navbar and other unrelated navigation behaviors must remain unchanged.
+
+## B. Left Visual Section
+
+Recreate the reference image's left-side promotional section.
+
+Include:
+
+- Premium shopping-related hero visual.
+- Green gradient or light-green background.
+- Brand identity.
+- Trust/security indicator.
+- Large promotional headline.
+- Short supporting description.
+- Three or more shopping benefit highlights.
+- Relevant icons.
+- Decorative background shapes and elements.
+
+Use the project's existing image assets where appropriate.
+
+If a suitable image does not exist, inspect the project's asset management approach and use an appropriate image asset that fits the reference design.
+
+Do not use broken image URLs, arbitrary external URLs, or fake image placeholders in production.
+
+The promotional section must look premium and visually balanced.
+
+## C. Right Registration Form
+
+Create the registration form in the right-side panel.
+
+Required fields:
+
+1. Full Name
+2. Email Address
+3. Password
+4. Confirm Password
+
+Include:
+
+- Clear labels or accessible placeholders.
+- Appropriate field icons.
+- Password visibility toggle.
+- Confirm Password visibility toggle.
+- Required-field validation.
+- Professional error messages.
+- Loading indicator during submission.
+- Disabled submit state during processing.
+- Success and failure feedback.
+- Google signup.
+- Facebook signup.
+- Terms of Service link.
+- Privacy Policy link.
+- Sign In navigation.
+
+The form must follow the reference image's overall design.
+
+Do not unnecessarily change existing registration business rules.
+
+## D. Responsive Design
+
+The page must work correctly on:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+On smaller screens:
+
+- Stack the visual and form sections appropriately.
+- Maintain readable typography.
+- Avoid horizontal overflow.
+- Avoid unwanted scrollbars.
+- Keep all form fields usable.
+- Ensure buttons have appropriate touch targets.
+- Do not allow the visual section to make the registration form unusable.
+
+Preserve the premium visual identity across screen sizes.
+
+---
+
+# PHASE 3 — NAVBAR ACCOUNT ICON AND AUTHENTICATION NAVIGATION
+
+Inspect the existing Navbar account icon and its click behavior.
+
+Currently, the account icon may open a popup or modal.
+
+Change the relevant behavior so that the account icon navigates to the appropriate full-page authentication route.
+
+Requirements:
+
+1. Account icon click must navigate to the authentication page.
+2. It must not open the old registration modal.
+3. It must not open an unnecessary backdrop overlay.
+4. Existing account dropdown behavior unrelated to registration must be preserved where applicable.
+5. Existing signed-in user behavior must remain correct.
+6. Existing account/profile navigation must not break.
+7. The current routing architecture must be reused.
+
+If the customer is already authenticated, clicking the account icon should preserve the existing authenticated-user account/profile behavior rather than unnecessarily showing registration.
+
+The Sign In link on the new registration page must navigate to the existing login experience or its appropriate full-page route.
+
+Do not break the existing login functionality.
+
+If an existing login modal is still part of the intended application experience, preserve it unless the existing project already uses full-page authentication.
+
+---
+
+# PHASE 4 — COMPLETE REAL REGISTRATION WORKFLOW
+
+The Create Account form must perform actual backend registration.
+
+It must not simulate successful registration on the frontend.
+
+## Registration workflow
+
+When a customer submits:
+
+- Full Name
+- Email Address
+- Password
+- Confirm Password
+
+The frontend must validate the form and send the appropriate request to the existing backend registration API.
+
+The backend must independently validate all submitted data.
+
+Requirements:
+
+### Frontend validation
+
+- Name is required.
+- Email is required.
+- Email format is valid.
+- Password meets the existing security policy.
+- Confirm Password matches Password.
+- Prevent duplicate submissions.
+- Display clear validation errors.
+- Display loading state.
+- Handle server errors properly.
+
+### Backend validation
+
+- Validate all required fields.
+- Normalize email appropriately.
+- Enforce unique account email constraints.
+- Hash passwords using the project's secure password hashing approach.
+- Never store plaintext passwords.
+- Never trust frontend validation alone.
+- Prevent unauthorized role assignment.
+- Never allow public registration to create an admin account.
+- Return consistent API responses.
+- Handle duplicate email errors safely.
+
+### Database
+
+Inspect the existing User Mongoose model.
+
+Reuse the existing model and registration flow wherever possible.
+
+Verify:
+
+- User record creation.
+- Email uniqueness.
+- Password hashing.
+- User role assignment.
+- Account status.
+- Created timestamps.
+- Existing user relationships.
+- Appropriate database indexes.
+
+Do not create a duplicate User collection or a parallel registration model.
+
+---
+
+# PHASE 5 — CRITICAL SUCCESS REDIRECTION FIX
+
+This is one of my most important requirements.
+
+In my current authentication experience, there may be a problem where the user submits the Create Account form successfully but remains on the same page instead of being redirected.
+
+You must investigate this problem and verify that it cannot silently happen in the new workflow.
+
+## Required redirect behavior
+
+Example:
+
+A customer is browsing:
+
+`/products/example-product`
+
+The customer clicks the account icon and navigates to the registration page.
+
+The customer completes registration successfully.
+
+After successful registration, the customer must return to:
+
+`/products/example-product`
+
+If there is no valid previous destination, redirect to the Homepage.
+
+Use the following priority:
+
+1. Valid intended destination captured before authentication.
+2. Valid safe previous internal route.
+3. Homepage as fallback.
+
+## Redirect implementation requirements
+
+Investigate the existing routing and authentication architecture before implementation.
+
+Use the existing routing mechanism.
+
+Preserve the intended destination through the authentication process.
+
+Use an appropriate secure mechanism, such as router state or a carefully validated temporary client-side redirect value, depending on the existing architecture.
+
+**Security requirements:**
+
+- Do not allow arbitrary external redirect URLs.
+- Prevent open-redirect vulnerabilities.
+- Validate destination paths.
+- Avoid redirect loops.
+- Avoid redirecting users back to the registration page after success.
+- Avoid losing the intended destination during OAuth callbacks.
+- Ensure authenticated users are not unnecessarily sent back to registration.
+- Ensure failed registration does not trigger a success redirect.
+
+## Registration success requirements
+
+Only redirect after the backend confirms successful registration and the authentication/session process completes successfully.
+
+If registration fails:
+
+- Keep the customer on the registration page.
+- Display the actual error.
+- Preserve appropriate form data where safe.
+- Do not show a false success message.
+- Do not redirect.
+
+**Mandatory: Test the actual registration workflow and verify the final destination.**
+
+---
+
+# PHASE 6 — GOOGLE OAUTH: COMPLETE PRODUCTION-LEVEL INTEGRATION
+
+Google signup/login is a critical requirement.
+
+First investigate the current Google authentication implementation.
+
+Determine whether it uses:
+
+- Google Identity Services.
+- OAuth 2.0 authorization code flow.
+- Existing Google authentication middleware.
+- Existing backend token verification.
+- Any other established implementation.
+
+Do not introduce a duplicate or conflicting Google authentication flow.
+
+## Desired user experience
+
+When the customer clicks Continue with Google:
+
+1. Open Google's official account-selection/authentication UI in a popup.
+2. Allow the customer to choose an available Google account.
+3. Complete authentication using Google's own secure interface.
+4. Return the authentication result to the original website window.
+5. Validate the authentication result on the backend.
+6. Create or authenticate the appropriate website account.
+7. Update the website's authenticated state.
+8. Close the Google popup automatically.
+9. Redirect the original website tab to the intended destination.
+10. Use Homepage as the fallback destination.
+
+The original website must remain the main application window.
+
+**The Google popup must not unnecessarily load the full e-commerce website as a separate application page after authentication.**
+
+## Important OAuth architecture requirements
+
+Implement the correct popup-based flow supported by the existing Google authentication architecture.
+
+If using Google Identity Services, investigate its popup UX mode and appropriate credential or authorization-code flow.
+
+If using an OAuth authorization-code flow, use the provider-supported secure popup callback and backend token exchange.
+
+Requirements:
+
+- Use official Google authentication APIs.
+- Verify Google tokens on the backend.
+- Validate token signature and claims.
+- Validate issuer.
+- Validate audience against the configured Google Client ID.
+- Validate expiration.
+- Validate nonce/state where applicable to the chosen flow.
+- Prevent CSRF and replay attacks using the appropriate flow protections.
+- Do not trust frontend-supplied email addresses as proof of identity.
+- Never accept an unverified Google identity.
+- Do not expose Google Client Secrets in frontend code.
+- Do not store Google access tokens unnecessarily.
+- Do not log private tokens or secrets.
+
+## Account creation and linking
+
+Verify that:
+
+- A new Google user creates one website user account.
+- An existing Google user can sign in.
+- Repeated Google authentication does not create duplicate accounts.
+- Existing verified-email accounts are handled safely.
+- Account linking follows a secure policy.
+- Provider identifiers are stored consistently.
+- The user's role remains appropriate.
+- Admin privileges cannot be obtained through Google registration.
+
+## Popup behavior
+
+The popup must:
+
+- Open from the user's direct click.
+- Communicate authentication results safely with the original window.
+- Close after successful authentication.
+- Handle user cancellation.
+- Handle blocked popups.
+- Handle provider errors.
+- Avoid infinite popup loops.
+- Avoid opening unnecessary new full-page application windows.
+
+If the provider or browser prevents a popup flow, use a safe, controlled fallback rather than silently failing.
+
+**Important:** Google may require the user to authenticate inside Google's own interface. Never request or capture the user's Google password through my website.
+
+---
+
+# PHASE 7 — FACEBOOK OAUTH: COMPLETE PRODUCTION-LEVEL INTEGRATION
+
+Investigate the existing Facebook authentication implementation before making changes.
+
+If it is incomplete or incorrect, fix it using Facebook's officially supported authentication mechanism.
+
+Desired experience:
+
+1. Customer clicks Continue with Facebook.
+2. Facebook's official authentication popup opens.
+3. Customer authenticates and grants the required permissions.
+4. Backend validates the returned authentication information.
+5. Website account is created or authenticated.
+6. Original popup closes.
+7. Original website window updates authentication state.
+8. Customer is redirected to the intended destination.
+9. Homepage is used as the fallback destination.
+
+Security requirements:
+
+- Use official Facebook SDK or supported OAuth flow.
+- Validate authentication server-side.
+- Use correct application configuration.
+- Validate callback state and relevant security protections.
+- Never trust frontend-only authentication.
+- Never expose private app secrets.
+- Handle cancellation and provider errors.
+- Prevent duplicate account creation.
+- Handle existing accounts safely.
+- Preserve existing customer roles.
+- Do not accidentally create admin accounts.
+
+Use the same safe redirect strategy as Google authentication.
+
+**The Facebook popup must not unnecessarily navigate to the full e-commerce website as a new standalone page.**
+
+Do not fake Facebook authentication or show success without backend verification.
+
+---
+
+# PHASE 8 — AUTHENTICATION SESSION & USER STATE SYNCHRONIZATION
+
+After successful email/password, Google, or Facebook authentication, verify that the application updates its authentication state correctly.
+
+Inspect the existing:
+
+- Auth Context.
+- Auth Store.
+- User Session.
+- JWT handling.
+- Cookie handling.
+- API interceptors.
+- Protected routes.
+- Navbar account state.
+- User profile state.
+
+Ensure:
+
+- User becomes authenticated.
+- Navbar updates correctly.
+- Customer account data loads.
+- Protected routes work.
+- Cart behavior remains correct.
+- Existing session persistence is maintained.
+- Page refresh does not unexpectedly log out the customer.
+- Logout continues working.
+- Expired sessions are handled correctly.
+
+Follow the existing secure session architecture.
+
+Prefer secure, HttpOnly cookies where appropriate to the existing architecture.
+
+Do not unnecessarily introduce a second token-storage mechanism.
+
+---
+
+# PHASE 9 — ADMIN PANEL & CUSTOMER ACCOUNT COUNT VERIFICATION
+
+This requirement is mandatory.
+
+After registration, the new customer must appear correctly in the Admin Panel.
+
+Inspect the existing:
+
+- Admin dashboard customer statistics.
+- Customer management page.
+- User management APIs.
+- User database queries.
+- Customer list pagination.
+- Registration analytics.
+- Authentication provider information.
+
+Verify all account creation methods:
+
+1. Email and Password Registration.
+2. Google Registration.
+3. Facebook Registration.
+
+Each successful new account must be represented correctly in the existing customer/user database and admin statistics.
+
+## Important counting rules
+
+- One real user account must count as one customer.
+- Repeated login must not increase the customer count.
+- Repeated OAuth callbacks must not create duplicate users.
+- Account linking must not incorrectly increase the customer count.
+- Failed registrations must not count as successful customers.
+- Test accounts should not contaminate production data.
+- Existing admin accounts must be handled according to the existing dashboard counting rules.
+
+Use the actual user collection and correct database aggregation or query logic.
+
+Do not hardcode dashboard counts.
+
+Do not use fake frontend counters.
+
+Do not create duplicate users just to increase statistics.
+
+Verify that the customer list and dashboard count agree with the actual database records.
+
+If the existing Admin Panel already handles this correctly, preserve it and report the verification results.
+
+---
+
+# PHASE 10 — SECURITY & VALIDATION
+
+Perform a complete authentication security review.
+
+Verify:
+
+- Password hashing.
+- Password validation.
+- Email normalization.
+- Unique email enforcement.
+- JWT verification.
+- Secure cookie configuration.
+- CSRF protections where applicable.
+- OAuth state and nonce protections.
+- Token expiration.
+- Authentication middleware.
+- Authorization middleware.
+- Role-based access control.
+- Rate limiting.
+- Brute-force protection.
+- Sensitive data exposure.
+- Input validation.
+- Safe error responses.
+- Duplicate submission prevention.
+- Account linking security.
+- Redirect security.
+
+Do not expose:
+
+- Password hashes.
+- Private OAuth credentials.
+- JWT secrets.
+- Provider access tokens.
+- Database credentials.
+- Internal stack traces.
+
+Never allow public users to assign themselves administrative roles.
+
+Do not bypass existing authentication protections to make the new UI work.
+
+---
+
+# PHASE 11 — ADMIN & BACKEND INTEGRATION
+
+Verify the complete workflow:
+
+Registration Page → Frontend Validation → Authentication API → Controller → Service → User Model → MongoDB → Session Creation → Frontend Authentication State → Admin Customer Statistics.
+
+For OAuth:
+
+Registration Page → Provider Popup → Provider Authentication → Secure Backend Verification → User Creation/Lookup → Session Creation → Popup Closure → Original Window Update → Redirect.
+
+Ensure all existing API contracts are respected.
+
+Do not introduce unnecessary duplicate routes, controllers, services, models, or authentication systems.
+
+If a backend change is required, make the smallest complete and secure change.
+
+---
+
+# PHASE 12 — STRICT CHANGE CONTROL
+
+This is an existing project.
+
+I want the new authentication experience integrated into my existing application.
+
+I do not want unrelated changes.
+
+Do not unnecessarily modify:
+
+- Homepage design.
+- Product pages.
+- Product detail pages.
+- Cart functionality.
+- Checkout.
+- Wishlist.
+- Existing navigation design.
+- Existing API URLs.
+- Existing business logic.
+- Existing database structure.
+- Existing product components.
+- Existing admin layout.
+- Existing unrelated modules.
+- Existing routing architecture.
+- Existing authentication features that already work.
+
+Do not replace the entire authentication architecture.
+
+Do not create duplicate registration APIs.
+
+Do not create duplicate User models.
+
+Do not install unnecessary dependencies.
+
+Do not perform broad refactoring.
+
+Do not delete existing components without checking all their usages.
+
+Preserve existing working features.
+
+### Required implementation policy
+
+Only modify the files that are necessary for:
+
+1. The new premium full-page registration UI.
+2. Navbar account navigation.
+3. Existing registration route integration.
+4. Verified registration workflow issues.
+5. Google OAuth corrections where required.
+6. Facebook OAuth corrections where required.
+7. Secure redirect behavior.
+8. Verified admin customer-count issues.
+9. Necessary tests.
+
+If existing backend, database, or admin functionality is already correct, do not modify it unnecessarily.
+
+---
+
+# PHASE 13 — TESTING & REAL-WORLD VERIFICATION
+
+Testing is mandatory.
+
+Do not claim that the authentication system works just because the page looks correct.
+
+## A. UI Tests
+
+Verify:
+
+- Desktop layout.
+- Mobile layout.
+- Reference-image design accuracy.
+- Input fields.
+- Password visibility.
+- Form submission loading state.
+- Validation messages.
+- Google button.
+- Facebook button.
+- Sign In navigation.
+- Terms and Privacy links.
+
+## B. Email Registration Tests
+
+Test:
+
+- Valid registration.
+- Missing name.
+- Invalid email.
+- Duplicate email.
+- Weak password.
+- Password mismatch.
+- Server validation failure.
+- Network failure.
+- Double-click submission.
+- Successful account creation.
+- Successful redirect.
+
+## C. Redirect Tests
+
+Test registration from:
+
+- Homepage.
+- Product listing page.
+- Product detail page.
+- Cart page.
+- Checkout page, following existing authentication rules.
+- Another valid internal route.
+
+After successful registration, verify the user returns to the correct intended destination.
+
+If no valid destination exists, verify Homepage fallback.
+
+Also verify that failed registration does not redirect.
+
+## D. Google Tests
+
+Verify:
+
+- Google popup opens.
+- Account selection works.
+- Successful authentication returns to the original window.
+- Popup closes.
+- User session updates.
+- Correct redirect occurs.
+- Existing Google account login works.
+- New Google account creation works.
+- Duplicate callback does not create duplicate users.
+- Cancelled authentication is handled correctly.
+- Invalid provider responses are rejected.
+
+## E. Facebook Tests
+
+Verify:
+
+- Facebook popup opens.
+- Successful authentication returns to the original window.
+- Popup closes.
+- User session updates.
+- Correct redirect occurs.
+- New account creation works.
+- Existing account authentication works.
+- Duplicate account creation is prevented.
+- Cancellation and provider errors are handled.
+
+## F. Admin Tests
+
+Verify:
+
+- Email registration creates the expected database record.
+- Google registration creates the expected database record.
+- Facebook registration creates the expected database record.
+- Customer list updates correctly.
+- Customer count is accurate.
+- Repeated login does not increase the count.
+- Duplicate OAuth callbacks do not increase the count.
+
+## G. Regression Tests
+
+Verify existing:
+
+- Login.
+- Logout.
+- Forgot password.
+- Password reset.
+- Account profile.
+- Protected routes.
+- Navbar behavior.
+- Cart.
+- Checkout.
+- Wishlist.
+- Product browsing.
+- Admin authentication.
+
+Do not weaken or delete existing tests to achieve passing results.
+
+If real Google or Facebook credentials are unavailable, clearly report that live provider verification remains blocked. Do not fabricate successful OAuth testing.
+
+---
+
+# PHASE 14 — FINAL IMPLEMENTATION WORKFLOW
+
+Follow this sequence:
+
+STEP 1 — Read the complete existing authentication architecture.
+
+STEP 2 — Study the provided reference image.
+
+STEP 3 — Identify existing registration, login, and OAuth implementations.
+
+STEP 4 — Find actual root causes of redirect and authentication issues.
+
+STEP 5 — Identify existing routes and reuse them where possible.
+
+STEP 6 — Prepare a targeted implementation plan.
+
+STEP 7 — Implement the premium full-page registration design.
+
+STEP 8 — Connect Navbar account navigation to the full-page route.
+
+STEP 9 — Integrate the existing real registration API.
+
+STEP 10 — Fix and verify successful registration redirection.
+
+STEP 11 — Audit and fix Google OAuth.
+
+STEP 12 — Audit and fix Facebook OAuth.
+
+STEP 13 — Verify session and user-state synchronization.
+
+STEP 14 — Verify database persistence and Admin Panel customer counts.
+
+STEP 15 — Run tests and regression checks.
+
+STEP 16 — Review every modified file and confirm no unrelated changes were introduced.
+
+Do not stop after creating the visual design.
+
+Do not stop after implementing email registration.
+
+Do not ignore Google or Facebook authentication.
+
+Do not ignore admin statistics.
+
+All requested workflows must be addressed.
+
+---
+
+# PHASE 15 — FINAL ACCEPTANCE CRITERIA
+
+The implementation is complete only when:
+
+- [ ] Reference image has been studied.
+- [ ] Premium full-page registration design has been implemented.
+- [ ] Existing brand identity has been preserved.
+- [ ] Registration no longer opens inside the old modal.
+- [ ] Navbar account navigation works correctly.
+- [ ] Existing Cart, Product, and other navigation features remain intact.
+- [ ] Existing registration page has been reused or correctly integrated.
+- [ ] Name, Email, Password, and Confirm Password work.
+- [ ] Frontend validation works.
+- [ ] Backend validation works.
+- [ ] Passwords are securely hashed.
+- [ ] User records persist correctly in MongoDB.
+- [ ] Successful registration redirects correctly.
+- [ ] Failed registration does not redirect.
+- [ ] Intended destination is preserved safely.
+- [ ] Homepage fallback works.
+- [ ] Google authentication is correctly integrated.
+- [ ] Google popup closes after successful authentication.
+- [ ] Google authentication does not unnecessarily open the website inside the popup.
+- [ ] Facebook authentication is correctly integrated.
+- [ ] Facebook popup closes after successful authentication.
+- [ ] Facebook authentication does not unnecessarily open the website inside the popup.
+- [ ] Authentication state updates correctly.
+- [ ] Admin customer list reflects new users.
+- [ ] Admin customer count reflects real unique accounts.
+- [ ] Duplicate accounts are prevented.
+- [ ] Existing login and logout continue working.
+- [ ] Existing UI and business logic remain intact outside the requested scope.
+- [ ] Tests have been executed and actual results reported.
+
+---
+
+# PHASE 16 — FINAL REPORT
+
+After implementation, provide:
+
+1. **Existing Architecture Analysis:** How the previous authentication system worked.
+2. **Root Cause Analysis:** What caused the existing problems.
+3. **Design Implementation:** What was implemented from the reference image.
+4. **Navigation Changes:** Which Navbar and routing behavior changed.
+5. **Registration Verification:** Frontend, backend, and database results.
+6. **Google OAuth Verification:** Actual implementation and test results.
+7. **Facebook OAuth Verification:** Actual implementation and test results.
+8. **Redirect Verification:** Test scenarios and final destinations.
+9. **Admin Panel Verification:** Customer records and statistics.
+10. **Files Modified:** Exact paths and reasons.
+11. **Testing Results:** Actual test commands and pass/fail results.
+12. **External Blockers:** Missing credentials or unavailable provider verification.
+13. **Regression Results:** Whether unrelated features were preserved.
+14. **Production Readiness:** READY, CONDITIONALLY READY, or NOT READY, based on actual evidence.
+
+Never fabricate successful authentication, OAuth, database, or admin tests.
+
+---
+
+# FINAL NON-NEGOTIABLE DIRECTIVE
+
+I am providing a reference image because I want the new authentication page to look like that design.
+
+But a beautiful UI alone is not sufficient.
+
+The registration system must actually work.
+
+Email registration, Google authentication, Facebook authentication, database persistence, authentication sessions, redirects, customer records, and Admin Panel statistics must all be correctly integrated and verified.
+
+First read and understand the existing project.
+
+Then identify the actual root causes.
+
+Then implement the complete solution.
+
+Preserve unrelated existing components, functions, business logic, URLs, APIs, and designs.
+
+**ULTIMATE EXPECTED RESULT: A PREMIUM, RESPONSIVE, FULL-PAGE E-COMMERCE REGISTRATION EXPERIENCE MATCHING THE PROVIDED REFERENCE IMAGE, WITH SECURE REAL-WORLD EMAIL, GOOGLE, AND FACEBOOK AUTHENTICATION, CORRECT POST-REGISTRATION REDIRECTS, AND ACCURATE ADMIN CUSTOMER MANAGEMENT.**
